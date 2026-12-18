@@ -414,7 +414,7 @@ export interface RunRecord {
 	told?: { [userId: string]: TellOutcome }
 }
 
-export type FlagReason = 'hash_mismatch' | 'elapsed_time_gate' | 'unverified_log'
+export type FlagReason = 'hash_mismatch' | 'elapsed_time_gate' | 'impossible_state' | 'unverified_log'
 
 // A game a player is still in, as run_active answers it: their own replay
 // events so far, for a client that restarted mid-game to play catch-up.

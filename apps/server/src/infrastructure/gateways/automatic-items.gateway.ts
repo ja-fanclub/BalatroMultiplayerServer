@@ -96,7 +96,7 @@ export async function listOpenAutomaticCandidates(): Promise<ObsoleteCandidate[]
 			playerId: a.playerId,
 			facts: {
 				itemType: 'anti_cheat',
-				flagReason: (run.reasons.get(a.logPlayerId) ?? null) as 'hash_mismatch' | 'elapsed_time_gate' | 'unverified_log' | null,
+				flagReason: (run.reasons.get(a.logPlayerId) ?? null) as 'hash_mismatch' | 'elapsed_time_gate' | 'impossible_state' | 'unverified_log' | null,
 				runStatus: statusOf.get(a.runId) ?? 'completed',
 				runPlayers: run.total,
 				runFlagged: run.flagged,

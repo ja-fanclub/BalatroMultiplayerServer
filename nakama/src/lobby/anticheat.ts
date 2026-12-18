@@ -1,6 +1,7 @@
 // Who a finished run's result is suspect for: a replay log that fails its
 // hash check, more scored hands than the game's real length allows (the
 // API's evaluateAntiCheat, with MIN_MS_PER_HAND from anti-cheat.config.ts),
+// a ranked log that shows what the rules cannot give (lobby/rule_check.ts),
 // or, in a ranked game, a log that is missing, cut off or has no hash: its
 // season best claim can't be checked (rating/metrics.ts logBounds). That last
 // flag is only for a player who reported a result in a game that was played
@@ -10,6 +11,7 @@
 // queue through the mirror. Pure.
 import type { LogEvent } from '../shared/replay/events'
 import type { FlagReason, LogCheck, RunRecord } from './protocol'
+import { ruleBreaks } from './rule_check'
 
 // The least time (ms) one hand can take to select and score.
 export const MIN_MS_PER_HAND = 3000
@@ -33,6 +35,7 @@ export function runFlags(
 	for (const player of run.players) {
 		if (checks[player.id] === 'mismatch') flags[player.id] = 'hash_mismatch'
 		else if (handCount(events[player.id]) * MIN_MS_PER_HAND > elapsedMs) flags[player.id] = 'elapsed_time_gate'
+		else if (run.rankedMode && ruleBreaks(events[player.id] ?? []).length > 0) flags[player.id] = 'impossible_state'
 		else if (run.rankedMode && played && player.id in (run.reports ?? {}) && (checks[player.id] === 'unavailable' || checks[player.id] === 'incomplete')) flags[player.id] = 'unverified_log'
 	}
 	return flags

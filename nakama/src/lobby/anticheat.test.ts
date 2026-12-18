@@ -40,6 +40,14 @@ describe('anti-cheat flags', () => {
 		expect(runFlags(run(60_000), {}, { a: 'incomplete', b: 'incomplete', c: 'match' })).toEqual({})
 	})
 
+	it('flags a log that breaks the rules, in a ranked game only', () => {
+		const freePack: LogEvent[] = [{ t: 0, opcode: 'open_pack', args: [2, 1, [-1, 'Booster', 'p_arcana_normal_1'], 0, false] }]
+		const match = { a: 'match', b: 'match', c: 'match' } as const
+		const ranked = { ...run(60_000), rankedMode: 'nemesis', status: 'agreed' } as unknown as RunRecord
+		expect(runFlags(ranked, { a: freePack }, match)).toEqual({ a: 'impossible_state' })
+		expect(runFlags(run(60_000), { a: freePack }, match)).toEqual({})
+	})
+
 	it('flags nobody in a clean game', () => {
 		expect(runFlags(run(60_000), { a: log('hand_result') }, { a: 'match', b: 'unavailable', c: 'match' })).toEqual({})
 	})

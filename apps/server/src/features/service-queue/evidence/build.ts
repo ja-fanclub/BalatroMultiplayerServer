@@ -158,6 +158,7 @@ export function conflictSides(
 export type FlagExplanation =
 	| { reason: 'hash_mismatch'; text: string }
 	| { reason: 'unverified_log'; text: string }
+	| { reason: 'impossible_state'; text: string }
 	| { reason: 'elapsed_time_gate'; text: string; hands: number; elapsedMs: number; minimumMs: number }
 	| { reason: 'unknown'; text: string }
 
@@ -183,6 +184,11 @@ export function explainFlag(reason: string | null, hands: number, elapsedMs: num
 		return {
 			reason,
 			text: 'In a ranked game, the replay log is missing, cut off, has missing events or has no checksum, so the season best it claims could not be checked.',
+		}
+	if (reason === 'impossible_state')
+		return {
+			reason,
+			text: "The player's own log shows what the lobby's rules cannot give: more cards in hand or more consumables held than they had room for, or shop booster packs that cost $0. Compare the hand positions, consumable positions and pack prices with the opponent's side.",
 		}
 	if (reason === 'elapsed_time_gate') {
 		const minimumMs = hands * MIN_MS_PER_HAND
