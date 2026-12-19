@@ -18,6 +18,14 @@ describe('cocktailRecipeOf', () => {
 		expect(cocktailRecipeOf({ name: 'Mystery', random: true, sameEveryTile: true })).toEqual({ name: 'Mystery', random: true, sameEveryTile: true })
 		expect(cocktailRecipeOf({ name: 'Mystery', random: true, sameEveryTile: 'yes' })).toEqual({ name: 'Mystery', random: true })
 	})
+	it('accepts a challenge, with up to three decks or none', () => {
+		const withDecks = { name: 'Weekly', decks: ['b_red'], challenge: 'c_omelette_1' }
+		expect(cocktailRecipeOf(withDecks)).toEqual(withDecks)
+		expect(cocktailRecipeOf({ name: 'Weekly', decks: [], challenge: 'c_mp_bacon' })).toEqual({ name: 'Weekly', decks: [], challenge: 'c_mp_bacon' })
+		expect(cocktailRecipeOf({ name: 'x', decks: ['b_red'], challenge: null })).toEqual({ name: 'x', decks: ['b_red'] })
+		expect(cocktailRecipeOf({ name: 'x', decks: [], challenge: 'Omelette' })).toBeNull()
+		expect(cocktailRecipeOf({ name: 'x', decks: ['b_red'], challenge: 7 })).toBeNull()
+	})
 	it('refuses anything else', () => {
 		expect(cocktailRecipeOf(null)).toBeNull()
 		expect(cocktailRecipeOf({ name: '', decks: ['b_red'] })).toBeNull()

@@ -589,6 +589,13 @@
       "when": 1795000900000,
       "tag": "0083_mmr_updated_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1795001000000,
+      "tag": "0084_ranked_cocktail_challenge",
+      "breakpoints": true
     }
   ]
 }

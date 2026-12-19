@@ -27,6 +27,36 @@ describe('recipeOf', () => {
   })
 })
 
+describe('a challenge', () => {
+  test('needs no deck, and is kept with decks', () => {
+    expect(
+      recipeOf('Weekly', ['', '', ''], false, false, 'c_omelette_1')
+    ).toEqual({
+      recipe: { name: 'Weekly', decks: [], challenge: 'c_omelette_1' },
+    })
+    expect(
+      recipeOf('Weekly', ['b_red', '', ''], false, false, 'c_mp_bacon')
+    ).toEqual({
+      recipe: { name: 'Weekly', decks: ['b_red'], challenge: 'c_mp_bacon' },
+    })
+  })
+  test('a random one drops it', () => {
+    expect(recipeOf('Mystery', [], true, false, 'c_omelette_1')).toEqual({
+      recipe: { name: 'Mystery', random: true },
+    })
+  })
+  test('is part of the comparison', () => {
+    const r = { name: 'A', decks: ['b_red'] }
+    expect(sameRecipe(r, { ...r, challenge: 'c_omelette_1' })).toBe(false)
+    expect(
+      sameRecipe(
+        { ...r, challenge: 'c_omelette_1' },
+        { ...r, challenge: 'c_omelette_1' }
+      )
+    ).toBe(true)
+  })
+})
+
 describe('sameRecipe', () => {
   const r = { name: 'A', decks: ['b_red', 'b_blue'] }
   test('compares name and deck order', () => {

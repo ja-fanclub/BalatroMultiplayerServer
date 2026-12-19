@@ -18,6 +18,7 @@ import type {
 	ChallengeIssuance,
 	ChallengeStrategy,
 } from '../../shared/types/index.js'
+import { env } from '../../env.js'
 import { integritySessions } from '../../state/launcher-integrity.js'
 
 function makeSendChallenge() {
@@ -430,6 +431,28 @@ describe('launcher-integrity.service', () => {
 	})
 
 	describe('ranked_readiness challenge', () => {
+		it('issues none under DEV_AUTO_VERIFY_LAUNCHER, so a non-BET client stays queued', async () => {
+			const before = env.DEV_AUTO_VERIFY_LAUNCHER
+			;(env as { DEV_AUTO_VERIFY_LAUNCHER: boolean }).DEV_AUTO_VERIFY_LAUNCHER = true
+			try {
+				const sendChallenge = makeSendChallenge()
+				const service = createLauncherIntegrityService({
+					sendChallenge,
+					repository: makeMockRepository(),
+				})
+				service.setChallengeStrategy(makeFakeStrategy())
+				const onFailed = vi.fn()
+				service.onRankedReadinessFailed(onFailed)
+
+				await service.issueRankedReadinessChallenge('player1')
+
+				expect(sendChallenge).not.toHaveBeenCalled()
+				expect(onFailed).not.toHaveBeenCalled()
+			} finally {
+				;(env as { DEV_AUTO_VERIFY_LAUNCHER: boolean }).DEV_AUTO_VERIFY_LAUNCHER = before
+			}
+		})
+
 		it('issues a ranked_readiness challenge on demand', async () => {
 			const sendChallenge = makeSendChallenge()
 			const service = createLauncherIntegrityService({

@@ -29,7 +29,26 @@ describe('parseRecipe', () => {
 		})
 	})
 
+	it('accepts a challenge with up to three decks, or on its own', () => {
+		expect(parseRecipe({ name: 'Weekly', decks: ['b_red'], challenge: 'c_omelette_1' })).toEqual({
+			ok: true,
+			recipe: { name: 'Weekly', decks: ['b_red'], challenge: 'c_omelette_1' },
+		})
+		expect(parseRecipe({ name: 'Weekly', decks: [], challenge: 'c_mp_bacon' })).toEqual({
+			ok: true,
+			recipe: { name: 'Weekly', decks: [], challenge: 'c_mp_bacon' },
+		})
+		expect(parseRecipe({ name: 'x', decks: ['b_red'], challenge: null })).toEqual({
+			ok: true,
+			recipe: { name: 'x', decks: ['b_red'] },
+		})
+	})
+
 	it.each([
+		['a challenge that is not an id', { name: 'x', decks: ['b_red'], challenge: 'The Omelette' }],
+		['a challenge that is not a string', { name: 'x', decks: ['b_red'], challenge: 3 }],
+		['a challenge on a random Cocktail', { name: 'x', random: true, challenge: 'c_omelette_1' }],
+		['a challenge with four decks', { name: 'x', decks: ['b_red', 'b_blue', 'b_black', 'b_green'], challenge: 'c_omelette_1' }],
 		['random with decks', { name: 'x', random: true, decks: ['b_red'] }],
 		['random not a boolean', { name: 'x', random: 'yes', decks: ['b_red'] }],
 		['random with no name', { name: '', random: true }],

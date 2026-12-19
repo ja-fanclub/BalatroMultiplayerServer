@@ -334,6 +334,7 @@ const NO_PLAYER_ID: { readonly [table: string]: readonly string[] } = {
 		'id',
 		'name',
 		'decks',
+		'challenge',
 		'random',
 		'same_every_tile',
 		'updated_at',

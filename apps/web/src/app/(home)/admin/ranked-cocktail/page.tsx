@@ -10,10 +10,13 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import {
+  COCKTAIL_CHALLENGES,
   COCKTAIL_DECKS,
   MAX_DECKS,
   MAX_NAME,
   type Recipe,
+  challengeLabel,
+  challengeOf,
   deckLabel,
   decksOf,
   isRandom,
@@ -36,7 +39,12 @@ const slotsOf = (r: Recipe) =>
 const describe = (r: Recipe) =>
   isRandom(r)
     ? `${r.name} (${isSameEveryTile(r) ? 'three random decks each game' : 'three random decks on every Cocktail tile'})`
-    : `${r.name} (${r.decks.map(deckLabel).join(', ')})`
+    : `${r.name} (${[
+        ...(challengeOf(r)
+          ? [`${challengeLabel(challengeOf(r))} challenge`]
+          : []),
+        ...r.decks.map(deckLabel),
+      ].join(', ')})`
 
 // Admin only: the server sends nobody else anything from it.
 export default function RankedCocktailPage() {
@@ -65,10 +73,12 @@ export default function RankedCocktailPage() {
         <h1 className='font-bold text-3xl tracking-tight'>Ranked Cocktail</h1>
         <p className='text-muted-foreground text-sm'>
           The Cocktail deck Ranked games play: its name and one to three decks
-          whose effects it combines, or random: three decks rolled for every
-          Cocktail tile in the Draft (players hover a tile to see them). A save
-          applies to games that start after it and goes in the staff log. With
-          no saved recipe the game plays its built-in one.
+          whose effects it combines, optionally on top of a challenge (the
+          challenge applies first; with one, decks are optional), or random:
+          three decks rolled for every Cocktail tile in the Draft (players hover
+          a tile to see them). A save applies to games that start after it and
+          goes in the staff log. With no saved recipe the game plays its
+          built-in one.
         </p>
       </div>
       {isLoading && <p className='text-muted-foreground text-sm'>Loading…</p>}
@@ -101,9 +111,10 @@ function RecipeCard({
   const [slots, setSlots] = useState<string[]>(slotsOf(start))
   const [random, setRandom] = useState(isRandom(start))
   const [sameEveryTile, setSameEveryTile] = useState(isSameEveryTile(start))
+  const [challenge, setChallenge] = useState(challengeOf(start))
   const [note, setNote] = useState('')
 
-  const parsed = recipeOf(name, slots, random, sameEveryTile)
+  const parsed = recipeOf(name, slots, random, sameEveryTile, challenge)
   const changed = 'recipe' in parsed && !sameRecipe(saved, parsed.recipe)
 
   const save = useMutation({
@@ -194,12 +205,38 @@ function RecipeCard({
       )}
 
       {!random && (
+        <div className='space-y-1'>
+          <Label htmlFor='cocktail-challenge'>
+            Challenge
+            <span className='font-normal text-muted-foreground'>
+              {' '}
+              (optional; the decks build on top of it)
+            </span>
+          </Label>
+          <select
+            id='cocktail-challenge'
+            value={challenge}
+            disabled={busy}
+            onChange={(e) => setChallenge(e.target.value)}
+            className='h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm'
+          >
+            <option value=''>None</option>
+            {COCKTAIL_CHALLENGES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {!random && (
         <div className='grid gap-3 sm:grid-cols-3'>
           {slots.map((slot, i) => (
             <div key={i} className='space-y-1'>
               <Label htmlFor={`cocktail-deck-${i}`}>
                 Deck {i + 1}
-                {i > 0 && (
+                {(i > 0 || challenge !== '') && (
                   <span className='font-normal text-muted-foreground'>
                     {' '}
                     (optional)
@@ -217,7 +254,9 @@ function RecipeCard({
                 }
                 className='h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm'
               >
-                <option value=''>{i === 0 ? 'Pick a deck' : 'None'}</option>
+                <option value=''>
+                  {i === 0 && challenge === '' ? 'Pick a deck' : 'None'}
+                </option>
                 {COCKTAIL_DECKS.map((d) => (
                   <option key={d.key} value={d.key}>
                     {d.label}

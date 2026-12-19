@@ -56,24 +56,32 @@ export function instantRangesOf(value: unknown): { [key: string]: InstantRange }
 // The Cocktail deck Ranked plays, set on the website (matchmaking/cocktail.ts
 // serves it to the mod): a name and one to three distinct deck keys, or random
 // (the mod rolls three decks for every Cocktail tile of a game's Draft, under
-// this name; sameEveryTile: one roll per game, for every tile).
-export type CocktailRecipe = { name: string; decks: string[] } | { name: string; random: true; sameEveryTile?: true }
+// this name; sameEveryTile: one roll per game, for every tile). A fixed recipe
+// may name one challenge, the run's base; it may then have no decks.
+export type CocktailRecipe =
+	| { name: string; decks: string[]; challenge?: string }
+	| { name: string; random: true; sameEveryTile?: true }
 
 const DECK_KEY_PATTERN = /^b_[a-z0-9_]{1,60}$/
+const CHALLENGE_ID_PATTERN = /^c_[a-z0-9_]{1,60}$/
 
 // A pushed recipe if it is valid, else null.
 export function cocktailRecipeOf(value: unknown): CocktailRecipe | null {
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
-	const { name, decks, random, sameEveryTile } = value as { [key: string]: unknown }
+	const { name, decks, random, sameEveryTile, challenge } = value as { [key: string]: unknown }
 	if (typeof name !== 'string' || name.length < 1 || name.length > 64) return null
 	if (random === true) return sameEveryTile === true ? { name, random: true, sameEveryTile: true } : { name, random: true }
-	if (!Array.isArray(decks) || decks.length < 1 || decks.length > 3) return null
+	if (challenge !== undefined && challenge !== null) {
+		if (typeof challenge !== 'string' || !CHALLENGE_ID_PATTERN.test(challenge)) return null
+	}
+	const hasChallenge = typeof challenge === 'string'
+	if (!Array.isArray(decks) || decks.length < (hasChallenge ? 0 : 1) || decks.length > 3) return null
 	for (let i = 0; i < decks.length; i++) {
 		const key = decks[i]
 		if (typeof key !== 'string' || !DECK_KEY_PATTERN.test(key) || key === 'b_mp_cocktail') return null
 		if (decks.indexOf(key) !== i) return null
 	}
-	return { name, decks: decks as string[] }
+	return hasChallenge ? { name, decks: decks as string[], challenge } : { name, decks: decks as string[] }
 }
 
 export interface ServerConfig {

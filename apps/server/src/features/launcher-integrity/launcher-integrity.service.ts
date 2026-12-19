@@ -155,6 +155,10 @@ export function createLauncherIntegrityService(
 	async function issueRankedReadinessChallenge(
 		playerId: string,
 	): Promise<void> {
+		// DEV_AUTO_VERIFY_LAUNCHER promises a non-BET client is never issued a
+		// challenge (see handleClientConnected): it could only refuse this one,
+		// which cancels its Ranked queue as launcher_outdated.
+		if (env.DEV_AUTO_VERIFY_LAUNCHER) return
 		await issueChallenge(playerId, 'ranked_readiness')
 	}
 
